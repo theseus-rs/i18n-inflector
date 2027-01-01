@@ -14,34 +14,67 @@ edition = "2024"
 keywords = ["inflector", "internationalization", "localization", "i18n", "l10n"]
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/theseus-rs/i18n-inflector"
-rust-version = "1.97.1"
+rust-version = "1.101.0"
 version = "0.4.1"
 
+[workspace.lints.cargo]
+default = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+restriction = { level = "deny", priority = -1 }
+non_kebab_case_packages = "allow" # Preserve the published package name i18n_inflector.
+
 [workspace.lints.rust]
-dead_code = "allow"
+deprecated_safe = { level = "deny", priority = -1 }
+future_incompatible = { level = "deny", priority = -1 }
+keyword_idents = { level = "deny", priority = -1 }
+let_underscore = { level = "deny", priority = -1 }
+nonstandard_style = { level = "deny", priority = -1 }
+refining_impl_trait = { level = "deny", priority = -1 }
+rust_2018_compatibility = { level = "deny", priority = -1 }
+rust_2018_idioms = { level = "deny", priority = -1 }
+rust_2021_compatibility = { level = "deny", priority = -1 }
+rust_2024_compatibility = { level = "deny", priority = -1 }
+unknown_or_malformed_diagnostic_attributes = { level = "deny", priority = -1 }
+unused = { level = "deny", priority = -1 }
+warnings = { level = "deny", priority = -1 }
 missing_debug_implementations = "deny"
 unsafe_code = "deny"
 unused_qualifications = "deny"
-warnings = "deny"
+
+[workspace.lints.rustdoc]
+all = { level = "deny", priority = -1 }
 
 [workspace.lints.clippy]
+cargo = { level = "deny", priority = -1 }
+complexity = { level = "deny", priority = -1 }
+correctness = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
-allow_attributes = "deny"
-expect_used = "deny"
-fallible_impl_from = "deny"
-indexing_slicing = "deny"
-large_stack_arrays = "allow"
-mod_module_files = "deny"
-panic = "deny"
-panic_in_result_fn = "deny"
-todo = "deny"
-unreachable = "deny"
-unimplemented = "deny"
-unwrap_in_result = "deny"
-unwrap_used = "deny"
+perf = { level = "deny", priority = -1 }
+restriction = { level = "deny", priority = -1 }
+style = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+arbitrary_source_item_ordering = "allow" # Group related constructors, accessors and tests together.
+blanket_clippy_restriction_lints = "allow" # Review new restrictions as they trigger in CI.
+error_impl_error = "allow" # Preserve the public i18n_inflector::Error name.
+exhaustive_enums = "allow" # Preserve exhaustive matches on public errors and grammatical features.
+field_scoped_visibility_modifiers = "allow" # Share request and profile fields within the crate.
+implicit_return = "allow" # Use tail expressions as required by needless_return.
+missing_docs_in_private_items = "allow" # Language modules repeat the same private table structure.
+missing_inline_in_public_items = "allow" # Let the compiler choose unless benchmarks justify a hint.
+must_use_without_reason = "allow" # Getters and builders only return a value.
+non_ascii_literal = "allow" # Keep words and test cases readable in their original scripts.
+pattern_type_mismatch = "allow" # Use match ergonomics for borrowed enums and tuples.
+pub_use = "allow" # Expose the public API at the crate root while keeping modules private.
+pub_with_shorthand = "allow" # Use pub(crate) as required by pub_without_shorthand.
+question_mark_used = "allow" # Propagate typed errors and absent forms with the ? operator.
+redundant_pub_crate = "allow" # Keep crate-only visibility explicit inside private modules.
+self_named_module_files = "allow" # Use languages.rs alongside languages/ per mod_module_files.
+single_call_fn = "allow" # Isolate inflection rules in named helpers even with one caller.
+single_char_lifetime_names = "allow" # Borrowed forms and requests each have a single lifetime.
 
 [workspace.dependencies]
 criterion = "0.8.2"
-icu_locale = { version = "2.2.0", default-features = false, features = ["compiled_data"] }
-icu_locale_core = { version = "2.2.0", default-features = false, features = ["alloc"] }
-icu_normalizer = { version = "2.2.0", default-features = false, features = ["compiled_data"] }
+icu_locale = { version = "2.4.1", default-features = false, features = ["compiled_data"] }
+icu_locale_core = { version = "2.4.0", default-features = false, features = ["alloc"] }
+icu_normalizer = { version = "2.4.0", default-features = false, features = ["compiled_data"] }

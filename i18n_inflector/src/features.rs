@@ -172,6 +172,17 @@ mod tests {
 
         let plural = InflectionRequest::plural("lemmas");
         assert_eq!(plural.number(), Number::Plural);
+
+        for gender in [Gender::Masculine, Gender::Feminine, Gender::Neuter] {
+            assert_eq!(request.gender(gender).gender, Some(gender));
+        }
+        for animacy in [Animacy::Animate, Animacy::Inanimate, Animacy::NonHuman] {
+            assert_eq!(request.animacy(animacy).animacy, Some(animacy));
+        }
+        assert_eq!(
+            request.countability(Countability::Mass).countability,
+            Some(Countability::Mass)
+        );
     }
 
     #[test]
@@ -182,9 +193,5 @@ mod tests {
         assert_eq!(format!("{}", SelectorKind::Animacy), "animacy");
         assert_eq!(format!("{}", SelectorKind::Countability), "countability");
         assert_eq!(format!("{}", SelectorKind::LexicalClass), "lexical class");
-
-        let _ = [Gender::Masculine, Gender::Feminine, Gender::Neuter];
-        let _ = [Animacy::Animate, Animacy::Inanimate, Animacy::NonHuman];
-        let _ = Countability::Mass;
     }
 }

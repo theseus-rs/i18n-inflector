@@ -1,1 +1,3 @@
-allow-unwrap-in-tests = true
+absolute-paths-max-segments = 3 # Allow short paths like crate::languages::assert_language_profiles.
+allow-unwrap-in-tests = true # Failed lookups should panic with the unexpected error in tests.
+allowed-duplicate-crates = ["syn", "synstructure"] # ICU derive macros require incompatible versions.

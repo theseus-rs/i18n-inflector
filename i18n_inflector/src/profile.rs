@@ -2,7 +2,7 @@ use crate::features::{Countability, InflectionRequest, SelectorKind};
 use crate::{Error, Result};
 use alloc::borrow::Cow;
 use alloc::format;
-use alloc::string::{String, ToString};
+use alloc::string::String;
 use alloc::vec::Vec;
 use icu_normalizer::ComposingNormalizerBorrowed;
 
@@ -161,6 +161,7 @@ impl VerifiedLexeme {
         }
     }
 
+    #[cfg(test)]
     pub(crate) const fn lemma(&self) -> &'static str {
         self.lemma
     }
@@ -180,7 +181,7 @@ impl VerifiedLexeme {
 }
 
 impl<'a> InflectedForms<'a> {
-    fn single(primary: Cow<'a, str>) -> Self {
+    const fn single(primary: Cow<'a, str>) -> Self {
         Self {
             primary,
             alternatives: Vec::new(),
@@ -261,6 +262,7 @@ impl LanguageProfile {
         &self.capabilities
     }
 
+    #[cfg(test)]
     pub(crate) const fn lexemes(&self) -> &'static [VerifiedLexeme] {
         self.lexemes
     }
@@ -289,7 +291,7 @@ impl LanguageProfile {
             });
         }
 
-        let entry = self
+        let matching_entry = self
             .lexemes
             .iter()
             .find(|entry| entry.lemma == lemma.as_ref());
@@ -308,7 +310,7 @@ impl LanguageProfile {
                     lemma: lemma.into_owned(),
                 });
             };
-            if let Some(entry) = entry {
+            if let Some(entry) = matching_entry {
                 let Some(primary) = entry.plural() else {
                     return Err(Error::NoForm {
                         locale: self.locale,
@@ -320,14 +322,14 @@ impl LanguageProfile {
                     return Err(Error::IncompatibleLexicalClass {
                         locale: self.locale,
                         lemma: lemma.into_owned(),
-                        class: class.as_str().to_string(),
+                        class: class.as_str().into(),
                     });
                 }
             }
             return Ok(InflectedForms::single(Cow::Owned(form)));
         }
 
-        if let Some(entry) = entry {
+        if let Some(entry) = matching_entry {
             return entry.forms().ok_or_else(|| Error::NoForm {
                 locale: self.locale,
                 lemma: lemma.into_owned(),
@@ -381,7 +383,7 @@ impl LanguageProfile {
         {
             return Err(Error::UnknownLexicalClass {
                 locale: self.locale,
-                class: class.as_str().to_string(),
+                class: class.as_str().into(),
             });
         }
         Ok(())
@@ -397,12 +399,12 @@ fn normalize(value: &str) -> Cow<'_, str> {
 mod tests {
     use super::*;
     use crate::{Animacy, Gender, LexicalClassId, Number, language_profile};
+    use alloc::string::ToString as _;
 
     fn primary(profile: &LanguageProfile, request: InflectionRequest<'_>) -> String {
-        profile.inflect(request).map_or_else(
-            |error| error.to_string(),
-            |forms| forms.primary().to_string(),
-        )
+        profile
+            .inflect(request)
+            .map_or_else(|error| error.to_string(), |forms| forms.primary().into())
     }
 
     #[test]
@@ -527,12 +529,12 @@ mod tests {
         assert_eq!(primary(swahili, object), "vitabu");
 
         let zulu = language_profile("zu").unwrap();
-        let human =
+        let person =
             InflectionRequest::plural("umuntu").lexical_class(LexicalClassId::new("umu-aba"));
-        let object =
+        let school =
             InflectionRequest::plural("isikole").lexical_class(LexicalClassId::new("isi-izi"));
-        assert_eq!(primary(zulu, human), "abantu");
-        assert_eq!(primary(zulu, object), "izikole");
+        assert_eq!(primary(zulu, person), "abantu");
+        assert_eq!(primary(zulu, school), "izikole");
 
         let indonesian = language_profile("id").unwrap();
         let reduplicated = InflectionRequest::plural("buku")

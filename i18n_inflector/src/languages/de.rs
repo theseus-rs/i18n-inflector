@@ -40,8 +40,7 @@ pub(crate) static PROFILE: LanguageProfile =
 
 #[cfg(test)]
 mod tests {
-    use crate::{InflectionRequest, LexicalClassId};
-    use alloc::string::ToString;
+    use crate::{InflectedForms, InflectionRequest, LexicalClassId};
 
     #[test]
     fn profile_data_is_valid() {
@@ -56,8 +55,9 @@ mod tests {
         assert_eq!(
             super::PROFILE
                 .inflect(request)
-                .map(|forms| forms.primary().to_string()),
-            Ok("schulen".to_string())
+                .as_ref()
+                .map(InflectedForms::primary),
+            Ok("schulen")
         );
     }
 }
