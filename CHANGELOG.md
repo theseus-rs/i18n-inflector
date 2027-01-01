@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2](https://github.com/theseus-rs/i18n-inflector/compare/v0.4.1...v0.4.2) - 2027-01-01
+
+### Other
+- deny workspace lint groups and update Rust and ICU
+
 ## [0.4.1](https://github.com/theseus-rs/i18n-inflector/compare/v0.4.0...v0.4.1) - 2026-07-21
 
 ### Fixed
