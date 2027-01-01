@@ -79,7 +79,11 @@ impl fmt::Display for Error {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for Error {}
+#[expect(
+    clippy::missing_trait_methods,
+    reason = "These errors have no source and use the trait defaults for deprecated methods"
+)]
+impl core::error::Error for Error {}
 
 #[cfg(test)]
 mod tests {
@@ -154,6 +158,6 @@ mod tests {
     #[test]
     fn error_implements_std_error() {
         let error = Error::EmptyLemma;
-        assert!(std::error::Error::source(&error).is_none());
+        assert!(core::error::Error::source(&error).is_none());
     }
 }

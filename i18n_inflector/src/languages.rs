@@ -188,18 +188,17 @@ pub(crate) mod zu;
 fn rule_example(rule: crate::profile::Rule) -> (alloc::string::String, alloc::string::String) {
     use crate::profile::Rule;
     use alloc::format;
-    use alloc::string::ToString;
 
     match rule {
-        Rule::Suffix(suffix) => ("unit".to_string(), format!("unit{suffix}")),
+        Rule::Suffix(suffix) => ("unit".into(), format!("unit{suffix}")),
         Rule::ReplaceSuffix { singular, plural } => {
             (format!("unit{singular}"), format!("unit{plural}"))
         }
         Rule::ReplacePrefix { singular, plural } => {
             (format!("{singular}unit"), format!("{plural}unit"))
         }
-        Rule::Reduplicate(separator) => ("unit".to_string(), format!("unit{separator}unit")),
-        Rule::Turkish => ("kitap".to_string(), "kitaplar".to_string()),
+        Rule::Reduplicate(separator) => ("unit".into(), format!("unit{separator}unit")),
+        Rule::Turkish => ("kitap".into(), "kitaplar".into()),
     }
 }
 
@@ -210,9 +209,8 @@ fn request_with_class<'a>(
 ) -> crate::InflectionRequest<'a> {
     use crate::{InflectionRequest, LexicalClassId};
 
-    class.map_or(InflectionRequest::plural(lemma), |class| {
-        InflectionRequest::plural(lemma).lexical_class(LexicalClassId::new(class))
-    })
+    let request = InflectionRequest::plural(lemma);
+    class.map_or(request, |id| request.lexical_class(LexicalClassId::new(id)))
 }
 
 #[cfg(test)]
@@ -221,24 +219,26 @@ fn assert_rule(
     class: Option<&'static str>,
     rule: crate::profile::Rule,
 ) {
+    use crate::InflectedForms;
     use crate::profile::Rule;
-    use alloc::string::ToString;
 
     let (lemma, expected) = rule_example(rule);
     let request = request_with_class(&lemma, class);
     assert_eq!(
         profile
             .inflect(request)
-            .map(|forms| forms.primary().to_string()),
-        Ok(expected)
+            .as_ref()
+            .map(InflectedForms::primary),
+        Ok(expected.as_str())
     );
     if rule == Rule::Turkish {
-        let request = request_with_class("şehir-test", class);
+        let front_vowel_request = request_with_class("şehir-test", class);
         assert_eq!(
             profile
-                .inflect(request)
-                .map(|forms| forms.primary().to_string()),
-            Ok("şehir-testler".to_string())
+                .inflect(front_vowel_request)
+                .as_ref()
+                .map(InflectedForms::primary),
+            Ok("şehir-testler")
         );
     }
 }
@@ -248,8 +248,7 @@ fn assert_language_profiles(
     expected_language: &str,
     profiles: &[&crate::profile::LanguageProfile],
 ) {
-    use crate::{Error, InflectionRequest, Number};
-    use alloc::string::ToString;
+    use crate::{Error, InflectedForms, InflectionRequest, Number};
 
     assert!(!profiles.is_empty());
     for profile in profiles {
@@ -264,18 +263,16 @@ fn assert_language_profiles(
         assert_eq!(
             profile
                 .inflect(InflectionRequest::singular("module-unit"))
-                .map(|forms| forms.primary().to_string()),
-            Ok("module-unit".to_string())
+                .as_ref()
+                .map(InflectedForms::primary),
+            Ok("module-unit")
         );
 
         assert!(!profile.lexemes().is_empty());
         for lexeme in profile.lexemes() {
             let result = profile.inflect(InflectionRequest::plural(lexeme.lemma()));
             if let Some(plural) = lexeme.plural() {
-                assert_eq!(
-                    result.as_ref().map(crate::InflectedForms::primary),
-                    Ok(plural)
-                );
+                assert_eq!(result.as_ref().map(InflectedForms::primary), Ok(plural));
                 assert!(result.as_ref().is_ok_and(|forms| {
                     forms
                         .alternatives()
@@ -288,7 +285,7 @@ fn assert_language_profiles(
                     result,
                     Err(Error::NoForm {
                         locale: profile.locale(),
-                        lemma: lexeme.lemma().to_string(),
+                        lemma: lexeme.lemma().into(),
                         number: Number::Plural,
                     })
                 );
@@ -299,16 +296,17 @@ fn assert_language_profiles(
             assert_eq!(
                 profile
                     .inflect(InflectionRequest::plural("module-unit"))
-                    .map(|forms| forms.primary().to_string()),
-                Ok("module-unit".to_string())
+                    .as_ref()
+                    .map(InflectedForms::primary),
+                Ok("module-unit")
             );
         }
         if let Some(rule) = profile.default_rule {
             assert_rule(profile, None, rule);
         }
         for class in profile.capabilities().lexical_classes() {
-            assert!(!class.id().is_empty());
-            assert!(!class.description().is_empty());
+            assert_ne!(class.id(), "");
+            assert_ne!(class.description(), "");
             assert_rule(profile, Some(class.id()), class.rule);
         }
     }

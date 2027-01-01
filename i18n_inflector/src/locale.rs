@@ -2,7 +2,6 @@ use crate::registry::{base_profile, script_profile};
 use crate::{Error, LanguageProfile, Result};
 use alloc::borrow::Cow;
 use alloc::format;
-use alloc::string::ToString;
 use icu_locale::LocaleExpander;
 use icu_locale_core::LanguageIdentifier;
 
@@ -11,43 +10,37 @@ const LOCALE_EXPANDER: LocaleExpander = LocaleExpander::new_extended();
 pub(crate) fn resolve(locale: &str) -> Result<&'static LanguageProfile> {
     let mut parsed = locale
         .parse::<LanguageIdentifier>()
-        .map_err(|_| Error::InvalidLocale {
-            locale: locale.to_string(),
+        .map_err(|_parse_error| Error::InvalidLocale {
+            locale: locale.into(),
         })?;
 
+    let unsupported = || Error::UnsupportedLocale {
+        locale: locale.into(),
+    };
     if !parsed.variants.is_empty() {
-        return Err(Error::UnsupportedLocale {
-            locale: locale.to_string(),
-        });
+        return Err(unsupported());
     }
 
     let language = parsed.language;
     if let Some(script) = parsed.script {
         let profile = format!("{}-{}", language.as_str(), script.as_str());
-        return script_profile(profile.as_str()).ok_or_else(|| Error::UnsupportedLocale {
-            locale: locale.to_string(),
-        });
+        return script_profile(profile.as_str()).ok_or_else(unsupported);
     }
 
-    let base = base_profile(language.as_str()).ok_or_else(|| Error::UnsupportedLocale {
-        locale: locale.to_string(),
-    })?;
+    let base = base_profile(language.as_str()).ok_or_else(unsupported)?;
 
     if parsed.region.is_some() {
         LOCALE_EXPANDER.maximize(&mut parsed);
-        let profile = parsed
-            .script
-            .map_or(Cow::Borrowed(base.locale()), |script| {
-                Cow::Owned(format!("{}-{}", language.as_str(), script.as_str()))
-            });
-        if let Some(profile) = script_profile(profile.as_ref()) {
+        let base_locale = base.locale();
+        let script_locale = parsed.script.map_or(Cow::Borrowed(base_locale), |script| {
+            Cow::Owned(format!("{}-{}", language.as_str(), script.as_str()))
+        });
+        if let Some(profile) = script_profile(script_locale.as_ref()) {
             return Ok(profile);
         }
 
-        if base.locale() != language.as_str() && base.locale() != profile.as_ref() {
-            return Err(Error::UnsupportedLocale {
-                locale: locale.to_string(),
-            });
+        if base_locale != language.as_str() && base_locale != script_locale.as_ref() {
+            return Err(unsupported());
         }
     }
 
