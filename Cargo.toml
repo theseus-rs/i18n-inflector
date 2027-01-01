@@ -21,6 +21,7 @@ version = "0.4.2"
 default = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 restriction = { level = "deny", priority = -1 }
+manual_readme = "allow" # Cargo writes the inferred README.md path into the packaged manifest.
 non_kebab_case_packages = "allow" # Preserve the published package name i18n_inflector.
 
 [workspace.lints.rust]
